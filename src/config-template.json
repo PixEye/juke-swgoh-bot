@@ -1,4 +1,8 @@
 {
+  "autoRefresh": {
+	"minDeltaInHours": 8,
+	"frequencyInSeconds": 51
+  },
   "custom": {
     "shipMinStars": 5,
     "toonMinStars": 7,

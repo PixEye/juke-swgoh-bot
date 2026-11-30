@@ -1722,7 +1722,7 @@ exports.periodicalProcess = function(firstTime = false) {
 	exports.alreadyFetchedGuildIds = [];
 	if (firstTime) {
 		// wait a bit
-		setTimeout(exports.updateOldestPlayer, 2000);
+		setTimeout(exports.updateOldestPlayer, 4000); // wait 4 seconds
 	} else {
 		exports.updateOldestPlayer();
 	}
@@ -1733,7 +1733,7 @@ exports.periodicalProcess = function(firstTime = false) {
  */
 exports.updateOldestGuildOr = function(callback) {
 	let logPrefix = exports.logPrefix; // shortcut
-	let deltaInHours = 3;
+	let deltaInHours = config.autoRefresh.minDeltaInHours;
 	let sql = "SELECT * FROM guilds WHERE alliance_id IS NOT NULL"+
 		" AND (officerCount IS NULL OR TIMESTAMP"+"DIFF(HOUR, ts, NOW())>"+deltaInHours+")"+
 		" ORDER BY ts";
@@ -1789,12 +1789,12 @@ exports.updateOldestGuildOr = function(callback) {
 /** Update the oldest refreshed player */
 exports.updateOldestPlayer = function() {
 	let logPrefix = exports.logPrefix; // shortcut
-	let deltaInHours = 18;
+	let deltaInHours = config.autoRefresh.minDeltaInHours;
 	let sql = "SELECT allycode, game_name, ts FROM users"+
 		" WHERE NOT banned"+
-		" AND discord_id IS NOT NULL"+
 		" AND guildRefId IS NOT NULL"+
-		" AND TIMESTAMP"+"DIFF(HOUR, ts, NOW())>"+deltaInHours+
+		" AND discord_id IS NOT NULL"+
+		" AND TimeStampDiff(HOUR, ts, NOW())>"+deltaInHours+
 		" ORDER BY ts LIMIT 2";
 	let start = new Date();
 

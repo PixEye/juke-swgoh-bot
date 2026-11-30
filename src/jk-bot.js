@@ -65,7 +65,7 @@ let down_time = listen_since - start;
 
 // Run the periodical process:
 tools.periodicalProcess(true); // true to identify the first time
-const timer = setInterval(tools.periodicalProcess, 91000); // 91'000 ms = 91s */
+const timer = setInterval(tools.periodicalProcess, config.autoRefresh.frequencyInSeconds * 1000);
 
 // Start listening:
 client.on("ready", () => {
