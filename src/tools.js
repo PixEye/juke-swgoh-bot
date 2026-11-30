@@ -1791,7 +1791,9 @@ exports.updateOldestPlayer = function() {
 	let logPrefix = exports.logPrefix; // shortcut
 	let deltaInHours = 18;
 	let sql = "SELECT allycode, game_name, ts FROM users"+
-		" WHERE NOT banned AND discord_id IS NOT NULL"+
+		" WHERE NOT banned"+
+		" AND discord_id IS NOT NULL"+
+		" AND guildRefId IS NOT NULL"+
 		" AND TIMESTAMP"+"DIFF(HOUR, ts, NOW())>"+deltaInHours+
 		" ORDER BY ts LIMIT 2";
 	let start = new Date();
