@@ -2420,7 +2420,7 @@ exports.trUnderToSpaces = function(inputStr) {
 };
 
 /** Store a player's data in our database
- * @param {object} player The target player
+ * @param {object} player The target player (old version)
  * @param {object} message The origin message (request)
  * @param {function} callback The function to call once the job is done here
  */
@@ -2599,6 +2599,23 @@ exports.updatePlayerDataInDb = function(player, message, callback) {
 
 		update = exports.toMySQLDate(player.updated); // object to 'YYYY-MM-DD HH:MM:SS' string
 		console.log(logPrefix()+"Data updated at: '%s'", update);
+		let d1 = exports.toMySQLDate(prevPlayerVersion.ts);
+		console.log(logPrefix()+"Date compare: '%s' & '%s'", d1, update); // TODO: Finish this
+		if (d1 === update) {
+			let delUserSql = 'DELETE FROM users WHERE allycode='+allycode+' LIMIT 1';
+			db_pool.query(delUserSql, function(exc, result) {
+					if (exc) {
+						console.log("DelUser SQL:", delUserSql);
+						console.log(logPrefix()+"UC Exception:", exc.sqlMessage? exc.sqlMessage: exc);
+						return;
+					}
+
+					console.log(logPrefix()+"\\ UOP: %d user deleted:", result.affectedRows, player.name);
+				}
+			);
+
+			return;
+		}
 
 		// Remember user's stats:
 		let sql2 = "UPDATE users SET";
@@ -2665,13 +2682,21 @@ exports.updatePlayerDataInDb = function(player, message, callback) {
 			let sql4 = "REPLACE `units` "
 				+ "(allycode, name, combatType, gear, gp, relic, stars, omicronCount, zetaCount) VALUES ?";
 
-			player.unitsData.forEach(function(u) { // u = current unit
-				if (!u.stars) {
-					console.warn(logPrefix()+"Invalid star count for unit:\n ", JSON.stringify(u));
+			player.unitsData.forEach(function(uVNow) { // uVNow = current unit
+				if (!uVNow.stars) {
+					console.warn(logPrefix()+"Invalid star count for unit:\n ", JSON.stringify(uVNow));
 				}
-				lines.push(
-					[u.allycode, u.name, u.combatType, u.gear, u.gp, u.relic, u.stars, u.omicronCount, u.zetaCount]
-				);
+				lines.push([
+					uVNow.allycode,
+					uVNow.name,
+					uVNow.combatType,
+					uVNow.gear,
+					uVNow.gp,
+					uVNow.relic,
+					uVNow.stars,
+					uVNow.omicronCount,
+					uVNow.zetaCount
+				]);
 			}); // end of unit loop
 
 			db_pool.query(sql4, [lines], function(exc, result) {
