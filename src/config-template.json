@@ -1,6 +1,6 @@
 {
   "autoRefresh": {
-	"minDeltaInHours": 8,
+	"minDeltaInHours": 48,
 	"frequencyInSeconds": 51
   },
   "custom": {
