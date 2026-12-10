@@ -2125,12 +2125,12 @@ exports.territoryWarGet = function(player, message) {
 			// reorder starting with:
 			let newRecord = {
 				"Created at": record.created_time,
-				"Self guild name": record.self_guild_name,
-				"Self player count": record.self_player_cnt,
+				"Self count": record.self_player_cnt,
 				"Self score": record.self_score,
 				"Score diff": record.score_diff,
-				"Opp score": record.opp_score,
-				"Opp name": record.opp_name
+				"Opp. score": record.opp_score,
+				"Self name": record.self_guild_name,
+				"Opp. name": record.opp_name
 			};
 
 			// clean up:
