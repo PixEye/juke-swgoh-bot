@@ -2406,7 +2406,7 @@ exports.toMySQLDate = function(d) {
 	let localYear  = localDate.slice(6, 10);
 	let localTime  = localDate.slice(11);
 	let str = localYear+'-'+localMonth+'-'+localDay+' '+localTime;
-	console.log(logPrefix()+'Local date:', localDate, 'to MySQL date:', str);
+	// console.debug(logPrefix()+'Local date:', localDate, 'to MySQL date:', str);
 
 	return str;
 };
@@ -2599,21 +2599,18 @@ exports.updatePlayerDataInDb = function(player, message, callback) {
 
 		update = exports.toMySQLDate(player.updated); // object to 'YYYY-MM-DD HH:MM:SS' string
 		console.log(logPrefix()+"Data updated at: '%s'", update);
-		let d1 = exports.toMySQLDate(prevPlayerVersion.ts);
-		console.log(logPrefix()+"Date compare: '%s' & '%s'", d1, update); // TODO: Finish this
-		if (d1 === update) {
-			let delUserSql = 'DELETE FROM users WHERE allycode='+allycode+' LIMIT 1';
-			db_pool.query(delUserSql, function(exc, result) {
-					if (exc) {
-						console.log("DelUser SQL:", delUserSql);
-						console.log(logPrefix()+"UC Exception:", exc.sqlMessage? exc.sqlMessage: exc);
-						return;
-					}
 
-					console.log(logPrefix()+"\\ UOP: %d user deleted:", result.affectedRows, player.name);
-				}
-			);
+		const prevMoment = exports.toMySQLDate(prevPlayerVersion.ts);
+		console.log(logPrefix()+"Date compare: '%s' & '%s'", prevMoment, update);
 
+		const TWO_WEEKS = 15 * 24 * 3600 * 1000; // in ms
+		let oldMoment = new Date();
+		oldMoment.setTime(now.getTime() - TWO_WEEKS);
+		oldMoment = exports.toMySQLDate(oldMoment);
+		console.log(logPrefix()+"Old moment: '%s'", oldMoment);
+		if (update===prevMoment && update<oldMoment) {
+			console.warn('WARN: about to delete this player...');
+			exports.removeAllycode(allycode);
 			return;
 		}
 
