@@ -2096,7 +2096,7 @@ exports.territoryWarGet = function(player, message) {
 	const sql = "SELECT DATE_FORMAT(created_at, '%Y-%m-%d %T') AS created_time"+
 		", allycode, self_guild_name, self_player_cnt, self_score"+
 		", (self_score - opp_score) AS score_diff, opp_score, opp_name"+
-		" FROM `tw_results` ORDER BY score_diff DESC"; // best guilds first
+		" FROM `tw_results` ORDER BY score_diff DESC, self_player_cnt DESC"; // best guilds first
 	const MINUTES_BEFORE_CLEANUP = 1;
 
 	let lines = [];
@@ -2125,6 +2125,7 @@ exports.territoryWarGet = function(player, message) {
 			// reorder starting with:
 			let newRecord = {
 				"Created at": record.created_time,
+				"Ally code": record.allycode,
 				"Self count": record.self_player_cnt,
 				"Self score": record.self_score,
 				"Score diff": record.score_diff,
@@ -2134,6 +2135,7 @@ exports.territoryWarGet = function(player, message) {
 			};
 
 			// clean up:
+			delete record.allycode;
 			delete record.created_time;
 			delete record.self_guild_name;
 			delete record.self_player_cnt;
